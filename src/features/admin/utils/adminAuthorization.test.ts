@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { assertAllowedAdmin, isAllowedAdmin } from "@/features/admin/utils/adminAuthorization";
+import {
+  assertAllowedAdmin,
+  getAdminRouteDestination,
+  isAllowedAdmin,
+} from "@/features/admin/utils/adminAuthorization";
 
 describe("isAllowedAdmin", () => {
   it("allows only the configured user", () => {
@@ -13,5 +17,20 @@ describe("isAllowedAdmin", () => {
       "Administrator authorization required",
     );
     expect(() => assertAllowedAdmin("other-id", "admin-id")).toThrow();
+  });
+});
+
+describe("getAdminRouteDestination", () => {
+  it("redirects unauthenticated visitors from administration to login", () => {
+    expect(getAdminRouteDestination(false, false)).toBe("/admin/login");
+  });
+
+  it("redirects an authenticated administrator from login to the panel", () => {
+    expect(getAdminRouteDestination(true, true)).toBe("/admin");
+  });
+
+  it("keeps valid login and administration destinations", () => {
+    expect(getAdminRouteDestination(false, true)).toBeNull();
+    expect(getAdminRouteDestination(true, false)).toBeNull();
   });
 });

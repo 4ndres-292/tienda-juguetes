@@ -5,6 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { maxProductImages } from "@/features/products/schemas/productGallerySchema";
 import { productImageConfig } from "@/features/products/schemas/productImageSchema";
 import type { ProductImageRecord } from "@/features/products/types/product";
+import {
+  moveGalleryEntry,
+  removeGalleryEntry,
+} from "@/features/products/utils/productGalleryState";
 
 type ProductImageUploadProps = {
   currentImageUrl?: string | null;
@@ -122,25 +126,17 @@ export function ProductImageUpload({
   }
 
   function moveEntry(index: number, offset: number): void {
-    const targetIndex = index + offset;
-
-    if (targetIndex < 0 || targetIndex >= entries.length) return;
-
-    setEntries((current) => {
-      const next = [...current];
-      [next[index], next[targetIndex]] = [next[targetIndex], next[index]];
-      return next;
-    });
+    setEntries((current) => moveGalleryEntry(current, index, offset));
     setChanged(true);
   }
 
   function removeEntry(entryId: string): void {
-    const nextEntries = entries.filter((entry) => entry.id !== entryId);
     const removedEntry = entries.find((entry) => entry.id === entryId);
+    const result = removeGalleryEntry(entries, primaryId, entryId);
 
     if (removedEntry?.kind === "new") URL.revokeObjectURL(removedEntry.publicUrl);
-    setEntries(nextEntries);
-    setPrimaryId((current) => current === entryId ? nextEntries[0]?.id ?? null : current);
+    setEntries(result.entries);
+    setPrimaryId(result.primaryId);
     setChanged(true);
   }
 

@@ -108,12 +108,14 @@ si se corrige el mismo trabajo; no convertir este archivo en una transcripción 
   responsive con galería. El panel de órdenes muestra modalidad y dirección.
 - **Archivos afectados:** migración `202611260003_delivery_and_product_gallery.sql`, módulos de productos,
   administración, reservas y órdenes, ruta `/products/[id]` y documentación relacionada.
-- **Pruebas:** Vitest 77/77, `next typegen`, TypeScript, ESLint y `git diff --check` correctos. PostgREST confirmó
-  lectura pública de `product_images` con HTTP 200. No se repitió `next build` por `INC-002` sin cambio de
-  condiciones.
-- **Problemas encontrados:** la superficie compartida del navegador dejó de estar accesible tras recuperar
-  el contexto; la verificación visual integrada queda pendiente. No fue necesario cambiar permisos de tabla.
-- **Estado final:** implementación y validación automatizada completadas; migración aplicada.
+- **Pruebas:** Vitest 84/84, `next typegen`, TypeScript, ESLint, `git diff --check` y build de producción con
+  webpack correctos. PostgREST confirmó lectura pública y relación anidada de `product_images` con HTTP 200;
+  la portada construida respondió HTTP 200.
+- **Problemas encontrados:** el primer build alternativo detectó `connection()` fuera de `Suspense` en
+  `/products/[id]`; se corrigió con un límite de streaming y el siguiente build pasó. Turbopack conserva el
+  `EPERM` conocido de `INC-002`, mientras webpack permite validar el proyecto en este entorno. La superficie
+  compartida del navegador no permitió completar la inspección visual móvil.
+- **Estado final:** implementación, migración y validación automatizada/build completadas.
 - **Siguiente paso:** verificar manualmente creación/edición de una galería, detalle móvil y reserva con
   entrega; luego ejecutar el build fuera del sandbox antes de autorizar despliegue.
 

@@ -7,3 +7,12 @@ export function assertAllowedAdmin(userId: string | undefined, allowedId: string
     throw new Error("Administrator authorization required");
   }
 }
+
+export function getAdminRouteDestination(
+  isAdmin: boolean,
+  isLoginPage: boolean,
+): "/admin" | "/admin/login" | null {
+  if (!isAdmin && !isLoginPage) return "/admin/login";
+  if (isAdmin && isLoginPage) return "/admin";
+  return null;
+}

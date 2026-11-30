@@ -201,6 +201,8 @@ Solo se documentan nombres, nunca valores:
 - Modalidad de recogida o entrega con dirección condicional.
 - Administración de hasta cinco fotografías, imagen principal y orden de galería.
 - Detalle público de producto con galería y cantidad seleccionable.
+- Redirecciones administrativas comprobadas para visitante y administrador autenticado.
+- Ruta dinámica de detalle compatible con Cache Components mediante `Suspense` y streaming.
 
 ### Implementado y comprobado directamente en Supabase el 2026-11-26
 
@@ -220,6 +222,7 @@ Solo se documentan nombres, nunca valores:
 - Carrito, checkout y registro de pedidos del MVP original.
 - Comprobación manual cerrando y reabriendo un navegador real para ambos modos de sesión.
 - Verificación visual completa del flujo de reservas en un navegador real y en producción.
+- Verificación visual móvil de la galería y del formulario administrativo con cinco archivos reales.
 
 ### Descartado para el alcance actual
 

@@ -5,6 +5,7 @@ import {
   applyAdminSessionMode,
   parseAdminSessionMode,
 } from "@/features/admin/utils/adminSessionPersistence";
+import { getAdminRouteDestination } from "@/features/admin/utils/adminAuthorization";
 import { getPublicSupabaseConfig } from "@/lib/supabase/config";
 
 export async function proxy(request: NextRequest) {
@@ -29,15 +30,10 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getUser();
   const isAdmin = data.user?.id === process.env.ADMIN_USER_ID;
   const isLoginPage = request.nextUrl.pathname === "/admin/login";
+  const redirectDestination = getAdminRouteDestination(isAdmin, isLoginPage);
 
-  if (!isAdmin && !isLoginPage) {
-    const redirectResponse = NextResponse.redirect(new URL("/admin/login", request.url));
-    response.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie));
-    return redirectResponse;
-  }
-
-  if (isAdmin && isLoginPage) {
-    const redirectResponse = NextResponse.redirect(new URL("/admin", request.url));
+  if (redirectDestination) {
+    const redirectResponse = NextResponse.redirect(new URL(redirectDestination, request.url));
     response.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie));
     return redirectResponse;
   }

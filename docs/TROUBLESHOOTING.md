@@ -1,6 +1,6 @@
 # Incidencias y recuperación de Beetho
 
-**Última actualización:** 2026-11-26  
+**Última actualización:** 2026-11-30
 **Alcance:** memoria operativa confirmada; no reemplaza la revisión de logs ni demuestra el estado actual de
 producción.
 
@@ -56,12 +56,12 @@ sin evidencia. Nunca usar `killall node` o `pkill node`; identificar el proceso 
   atribuirlo al código de Beetho.
 - **Causa:** restricción de permisos del entorno aislado, confirmada solo para esta sesión de agente; no
   verificada en una terminal normal ni en Vercel.
-- **Solución:** pendiente. Ejecutar una sola vez en un entorno que permita la operación y conservar su salida;
-  no repetir el mismo comando dentro del sandbox esperando un resultado distinto.
-- **Verificación:** el proceso temporal tuvo cierre automático y terminó con código 1; la verificación
-  funcional sigue pendiente fuera del entorno aislado.
-- **Estado:** pendiente y conocido.
-- **Fecha:** última aparición y actualización 2026-11-26.
+- **Solución:** para validar localmente sin repetir Turbopack, ejecutar una sola vez `next build --webpack`.
+  Este mecanismo no sustituye la comprobación del compilador predeterminado en un entorno sin la restricción.
+- **Verificación:** el 2026-11-30 el build con webpack compiló, comprobó TypeScript, generó las 13 páginas y
+  clasificó correctamente las rutas con Partial Prerendering. La portada construida respondió HTTP 200.
+- **Estado:** mitigado para validación local; la restricción específica de Turbopack continúa conocida.
+- **Fecha:** última aparición y actualización 2026-11-30.
 
 ### INC-003 — `npm` no está disponible en el `PATH` del agente
 
