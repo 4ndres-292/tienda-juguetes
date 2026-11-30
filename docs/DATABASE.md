@@ -106,6 +106,17 @@ Relación uno a muchos confirmada sin eliminar `products.image_url`:
 transacción. No mueve, elimina ni importa automáticamente archivos históricos de Storage. La aplicación
 sigue usando `products.image_url` como fallback cuando un producto no tiene filas de galería.
 
+### `public.business_settings` — aplicada y verificada
+
+La migración `202611300005_business_settings.sql` crea una fila singleton privada con nombre comercial,
+WhatsApp, precio de envoltura, porcentaje de anticipo, vencimiento, disponibilidad de envío, instrucciones y
+referencias opcionales al QR bancario. Los valores iniciales son Bs 7, 50% y 24 horas.
+
+RLS queda habilitado sin lectura pública ni autenticada; solo `service_role` podrá leer y actualizar la fila.
+No se crea ni modifica un bucket desde SQL. El QR se integrará mediante el SDK oficial y políticas específicas
+en el bloque de pagos. Los valores aplicados a cada reserva deberán guardarse como snapshot al implementar
+envoltura y anticipos; cambiar esta tabla no modificará reservas históricas.
+
 ## Funciones y triggers
 
 ### `public.generate_product_code()`
@@ -249,6 +260,9 @@ No documentar valores, tokens, contraseñas o identificadores privados.
 6. Falta verificar visualmente en producción la subida, orden y selección de imagen principal.
 7. Falta verificar visualmente el CRUD de categorías con una sesión administrativa real; el build, tipos,
    validaciones y servicio conectado al esquema confirmado sí fueron comprobados.
+8. `202611300005_business_settings.sql` fue aplicada manualmente y verificada el 2026-11-30: `service_role`
+   puede leer la fila inicial y la clave pública recibe `42501`, conforme a la política privada prevista.
+   Todavía no existe almacenamiento configurado para el QR bancario.
 
 ## Reglas de mantenimiento
 

@@ -100,6 +100,8 @@ contenido y acciones desde `sm`.
 - Listado en tarjetas blancas; búsqueda por nombre o código.
 - El listado de categorías combina búsqueda, filtro de estado, badges de prefijo/estado y acciones protegidas.
 - El formulario de categorías reutiliza campos `rounded-xl`; los prefijos históricos bloqueados usan fondo crema.
+- La configuración general agrupa información comercial, reservas, instrucciones y QR en secciones blancas
+  `rounded-3xl`; usa cuadrículas de dos o tres columnas que se apilan en móvil.
 - Formularios blancos, `rounded-3xl`, campos con borde café y anillo de foco.
 - El listado de reservas usa filtros compactos y tabla con desplazamiento horizontal en pantallas estrechas.
 - El detalle combina información del cliente, tabla de artículos/stock y panel de aceptar o rechazar.

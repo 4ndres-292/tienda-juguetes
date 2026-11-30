@@ -19,6 +19,9 @@ async function ProtectedAdminShell({ children }: { children: ReactNode }) {
             <Link href="/admin/categories" className="text-sm font-semibold text-brand-secondary hover:text-brand-primary">
               Categorías
             </Link>
+            <Link href="/admin/settings" className="text-sm font-semibold text-brand-secondary hover:text-brand-primary">
+              Configuración
+            </Link>
             <Link href="/admin/orders" className="text-sm font-semibold text-brand-secondary hover:text-brand-primary">
               Reservas
             </Link>

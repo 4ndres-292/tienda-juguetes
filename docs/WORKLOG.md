@@ -246,3 +246,24 @@ si se corrige el mismo trabajo; no convertir este archivo en una transcripción 
   primero la migración propuesta.
 - **Estado final:** fases A y B implementadas; fase C preparada y detenida en el punto de autorización.
 - **Siguiente paso:** revisar y autorizar el SQL. Después implementar administración múltiple y galería.
+
+## 2026-11-30 — Fase 08, bloque 2: configuración general
+
+- **Estado anterior:** no existían tabla, servicio ni ruta para configuración; Storage solo contiene el bucket
+  público `products`.
+- **Cambios realizados:** se preparó una tabla singleton privada para nombre, WhatsApp, envoltura, anticipo,
+  vencimiento, envíos, instrucciones y referencias opcionales al QR. Se implementaron contratos, validación,
+  servicio autorizado, Server Action, formulario responsive, ruta `/admin/settings` y navegación.
+- **Archivos afectados:** `supabase/migrations/202611300005_business_settings.sql`, módulo
+  `src/features/settings/` y documentación de contexto/base de datos.
+- **Pruebas:** 8/8 focalizadas y 119/119 totales; `next typegen`, TypeScript, ESLint, `git diff --check` y
+  build webpack correctos. Mediante inspección
+  remota de solo lectura se confirmó que no existe una tabla equivalente y que solo está el bucket `products`.
+- **Problemas encontrados:** reutilizar `products` para el QR mezclaría responsabilidades y políticas; el bucket
+  comercial se definirá mediante el SDK oficial en el bloque de pagos. Las pestañas compartidas no ejecutaron
+  la consulta, por lo que el usuario aplicó manualmente la migración autorizada.
+- **Verificación remota:** la fila singleton devuelve `Beetho`, `59176454746`, Bs 7, 50%, 24 horas y envíos
+  habilitados mediante el cliente privado; la clave pública recibe `42501` y no puede leer la configuración.
+- **Estado final:** bloque 2 completo y respaldado por PostgreSQL; queda pendiente la verificación visual del
+  guardado y la carga del QR, prevista para el bloque de pagos.
+- **Siguiente paso:** iniciar el bloque 3: formulario de reserva, ubicación opcional y envoltura.

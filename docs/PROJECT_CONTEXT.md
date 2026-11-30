@@ -54,6 +54,7 @@ solo donde necesitan interacción del navegador.
 | `/admin/categories` | Confirmado | Listado, búsqueda, filtros y estado de categorías. |
 | `/admin/categories/new` | Confirmado | Creación de categorías y prefijos únicos. |
 | `/admin/categories/[id]/edit` | Confirmado | Edición con protección del prefijo histórico. |
+| `/admin/settings` | Confirmado | Configuración comercial privada respaldada por `business_settings`. |
 | `/api/health/db` | Confirmado | Comprueba lectura de `categories` con la clave publicable. |
 | `/reservation` | Confirmado | Datos de contacto, revisión y registro de una reserva múltiple. |
 | `/admin/orders` | Confirmado | Listado, búsqueda y filtros de reservas. |
@@ -96,6 +97,7 @@ solo donde necesitan interacción del navegador.
 - `AdminCategoryList`: búsqueda, filtro, edición, activación y eliminación segura de categorías sin uso.
 - `CategoryForm`: creación y edición validadas; bloquea visualmente prefijos con historial.
 - `CategoryStatusBadge`: estado activo/inactivo de la categoría.
+- `BusinessSettingsForm`: nombre, WhatsApp, envoltura, anticipo, vencimiento, envíos e instrucciones.
 - `AdminOrderList`: búsqueda y filtros por estado de reservas.
 - `OrderActions`: aceptación o rechazo confirmado desde el detalle.
 - `OrderStatusBadge`: presentación consistente de estados de reserva.
@@ -241,7 +243,7 @@ Solo se documentan nombres, nunca valores:
 
 ### Pendiente
 
-- Fase 08, bloque 2: configuración general del negocio; todavía no existe `/admin/settings`.
+- Fase 08, bloque 3: formulario de reserva, ubicación opcional y envoltura usando la configuración comercial.
 - Carrito, checkout y registro de pedidos del MVP original.
 - Comprobación manual cerrando y reabriendo un navegador real para ambos modos de sesión.
 - Verificación visual completa del flujo de reservas en un navegador real y en producción.
