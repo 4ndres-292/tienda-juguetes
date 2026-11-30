@@ -13,7 +13,8 @@ marcan como **pendientes de verificar**.
 Las migraciones `supabase/migrations/202611260001_product_code_automation.sql` y
 `supabase/migrations/202611260002_order_workflow.sql` fueron ejecutadas y comprobadas en el proyecto
 conectado el 2026-11-26. `supabase/migrations/202611260003_delivery_and_product_gallery.sql` fue ejecutada
-y comprobada el 2026-11-30. Esto no garantiza por sí solo que cualquier otro entorno tenga el mismo estado.
+y comprobada el 2026-11-30. `supabase/migrations/202611300004_category_management.sql` también fue ejecutada
+y verificada mediante PostgREST el 2026-11-30. Esto no garantiza que cualquier otro entorno tenga el mismo estado.
 
 ## Esquema conocido
 
@@ -25,9 +26,24 @@ y comprobada el 2026-11-30. Esto no garantiza por sí solo que cualquier otro en
 | `name` | Texto inferido | No verificadas localmente. |
 | `slug` | Texto inferido | Usado para rutas de Storage. |
 | `code_prefix` | text confirmado | `NOT NULL`, `UNIQUE`, formato `^[A-Z]{2,5}$`. |
+| `description` | text nullable | Máximo 500 caracteres. |
+| `is_active` | boolean | `NOT NULL`, default `true`. |
+| `display_order` | integer | `NOT NULL`, default 0, entre 0 y 9999. |
+| `created_at` | timestamptz | `NOT NULL`, default `now()`. |
+| `updated_at` | timestamptz | `NOT NULL`, actualizado mediante trigger. |
 
 Prefijos configurados por la migración: `peluches → PEL`, `vehiculos → CAR`, `munecas → MUN`,
 `educativos → EDU`, `juegos-de-mesa → JME`, `otros → OTR`.
+
+**Confirmado:** `202611300004_category_management.sql` agregó y verificó las columnas anteriores. También incorpora:
+
+- índice único de slug únicamente si el esquema todavía no posee uno equivalente;
+- bloqueo de cambios de prefijo cuando la categoría tenga productos o un contador utilizado;
+- eliminación transaccional solo para categorías sin productos ni historial de códigos;
+- rechazo de nuevas asignaciones a categorías inactivas desde `generate_product_code()`;
+- índice para ordenar categorías activas sin alterar productos existentes.
+
+La migración no cambió códigos históricos, no desactivó productos ni modificó sus asociaciones actuales.
 
 ### `public.products`
 
@@ -108,6 +124,15 @@ Reemplaza cualquier intento de actualización de `code` con `OLD.code`.
 
 Trigger: `products_preserve_code_before_update`, `BEFORE UPDATE OF code` sobre `products`.
 
+### Gestión segura de categorías
+
+- `set_category_updated_at()`: mantiene `updated_at` en cada actualización.
+- `protect_category_code_prefix()`: rechaza el cambio de prefijo si la categoría tiene productos o un
+  contador mayor que cero, mediante `CATEGORY_PREFIX_IN_USE`.
+- `delete_unused_category(category_id)`: bloquea la categoría, rechaza productos o historial de códigos y
+  elimina únicamente categorías nunca utilizadas. Solo `service_role` puede ejecutarla.
+- `generate_product_code()` consulta ahora únicamente categorías activas al crear productos nuevos.
+
 ### Flujo transaccional de reservas
 
 - `next_order_public_code()`: consume una secuencia y genera códigos `RES-0001` sin reutilizarlos.
@@ -165,6 +190,7 @@ ni refresca tokens. Todo servicio que lo utiliza debe ejecutar primero `requireA
 | Obtener productos administrativos | `adminProductService.ts#getAdminProducts` |
 | Obtener producto por ID | `adminProductService.ts#getProductById` |
 | Obtener categorías | `adminProductService.ts#getCategories` |
+| Administrar categorías | `categoryService.ts#getAdminCategories`, `createCategory`, `updateCategory`, `setCategoryActive`, `deleteCategory` |
 | Crear producto | `adminProductService.ts#createProduct` |
 | Actualizar producto | `adminProductService.ts#updateProduct` |
 | Desactivar/restaurar | `deactivateProduct` / `reactivateProduct` |
@@ -218,6 +244,8 @@ No documentar valores, tokens, contraseñas o identificadores privados.
 5. `rollbackCreatedProduct` elimina físicamente un producto recién creado solo para compensar un fallo de
    imagen; cualquier cambio a esta estrategia debe revisar también el contador de códigos.
 6. Falta verificar visualmente en producción la subida, orden y selección de imagen principal.
+7. Falta verificar visualmente el CRUD de categorías con una sesión administrativa real; el build, tipos,
+   validaciones y servicio conectado al esquema confirmado sí fueron comprobados.
 
 ## Reglas de mantenimiento
 

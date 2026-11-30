@@ -15,16 +15,16 @@ async function EditProductContent({ params }: EditProductPageProps) {
   await requireAdminPage();
 
   const { id } = await params;
-  const [product, categories] = await Promise.all([
-    getProductById(id),
-    getCategories(),
-  ]);
+  const product = await getProductById(id);
 
   if (!product) {
     notFound();
   }
 
-  const productImages = await getAdminProductImages(product.id);
+  const [categories, productImages] = await Promise.all([
+    getCategories(product.categoryId),
+    getAdminProductImages(product.id),
+  ]);
 
   const action = updateProductAction.bind(null, product.id);
 

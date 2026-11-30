@@ -119,6 +119,25 @@ si se corrige el mismo trabajo; no convertir este archivo en una transcripción 
 - **Siguiente paso:** verificar manualmente creación/edición de una galería, detalle móvil y reserva con
   entrega; luego ejecutar el build fuera del sandbox antes de autorizar despliegue.
 
+## 2026-11-30 — Fase 08, bloque 1: CRUD administrativo de categorías
+
+- **Estado anterior:** las categorías solo disponían de nombre, slug y prefijo documentados; el contador
+  transaccional de productos ya existía, pero no había administración dedicada.
+- **Cambios realizados:** se verificaron seis categorías reales, cuatro productos y sus contadores; se aplicó
+  la migración autorizada para descripción, estado, orden y fechas. Se implementaron `/admin/categories`,
+  creación, edición, búsqueda, filtros, activación, eliminación segura y protección de prefijos históricos.
+  Los formularios de producto solo ofrecen categorías activas, conservando la actual en edición histórica.
+- **Archivos afectados:** `supabase/migrations/202611300004_category_management.sql` y módulo
+  `src/features/categories/`, además de documentación de contexto y base de datos.
+- **Pruebas:** Vitest 103/103, `next typegen`, TypeScript, ESLint, `git diff --check` y build de producción
+  con webpack correctos. PostgREST confirmó las nuevas columnas, relaciones y RPC. La verificación HTTP local
+  no se realizó porque no había servidor escuchando en el puerto 3100; no se inició otra instancia innecesaria.
+- **Problemas encontrados:** `Peluches` y `Vehículos` conservan productos históricos `BET-*`; por seguridad,
+  sus prefijos actuales también quedarán bloqueados mientras tengan productos asociados.
+- **Estado final:** bloque 1 completado en código, PostgreSQL y validación automatizada; revisión visual manual pendiente.
+- **Siguiente paso:** verificar visualmente el CRUD con sesión administrativa y comenzar el bloque 2,
+  configuración general del negocio, después de revisar y autorizar su migración.
+
 ## 2026-11-26 — Límites para servidores y diagnósticos bloqueados
 
 - **Estado anterior:** `INC-001` describía el bloqueo, pero el cierre interactivo todavía podía esperar sin un

@@ -15,7 +15,10 @@ async function ProtectedAdminShell({ children }: { children: ReactNode }) {
           <Link href="/admin" className="text-xl font-extrabold text-brand-primary">
             Beetho Admin
           </Link>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            <Link href="/admin/categories" className="text-sm font-semibold text-brand-secondary hover:text-brand-primary">
+              Categorías
+            </Link>
             <Link href="/admin/orders" className="text-sm font-semibold text-brand-secondary hover:text-brand-primary">
               Reservas
             </Link>

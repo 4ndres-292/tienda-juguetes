@@ -151,8 +151,8 @@ function revalidateProductViews(productId?: string) {
   if (productId) revalidatePath(`/products/${productId}`);
 }
 
-async function getValidCategory(categoryId: string) {
-  const categories = await getCategories();
+async function getValidCategory(categoryId: string, includeCategoryId?: string) {
+  const categories = await getCategories(includeCategoryId);
   return categories.find((category) => category.id === categoryId) ?? null;
 }
 
@@ -231,9 +231,6 @@ export async function updateProductAction(
   const parsedProduct = parseProductForm(formData);
   const parsedGallery = parseGalleryState(formData);
   const galleryFiles = getGalleryFiles(formData);
-  const category = parsedProduct.success
-    ? await getValidCategory(parsedProduct.data.categoryId)
-    : null;
 
   if (!parsedProduct.success) {
     return {
@@ -251,18 +248,19 @@ export async function updateProductAction(
     };
   }
 
-  if (!category) {
-    return {
-      status: "error",
-      message: "La categoría seleccionada no existe.",
-      fieldErrors: { categoryId: ["Selecciona una categoría válida"] },
-    };
-  }
-
   const currentProduct = await getProductById(productId);
 
   if (!currentProduct) {
     return { status: "error", message: "El producto ya no existe." };
+  }
+
+  const category = await getValidCategory(parsedProduct.data.categoryId, currentProduct.categoryId);
+  if (!category) {
+    return {
+      status: "error",
+      message: "La categoría seleccionada no está disponible.",
+      fieldErrors: { categoryId: ["Selecciona una categoría activa"] },
+    };
   }
 
   const currentImages = parsedGallery.data.changed

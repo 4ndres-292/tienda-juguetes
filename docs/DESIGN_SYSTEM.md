@@ -92,8 +92,10 @@ contenido y acciones desde `sm`.
 ### Administración
 
 - Shell crema con cabecera blanca y navegación compacta.
-- La navegación incluye acceso directo a “Reservas”.
+- La navegación incluye accesos directos a “Categorías” y “Reservas”, y permite ajuste en varias líneas.
 - Listado en tarjetas blancas; búsqueda por nombre o código.
+- El listado de categorías combina búsqueda, filtro de estado, badges de prefijo/estado y acciones protegidas.
+- El formulario de categorías reutiliza campos `rounded-xl`; los prefijos históricos bloqueados usan fondo crema.
 - Formularios blancos, `rounded-3xl`, campos con borde café y anillo de foco.
 - El listado de reservas usa filtros compactos y tabla con desplazamiento horizontal en pantallas estrechas.
 - El detalle combina información del cliente, tabla de artículos/stock y panel de aceptar o rechazar.

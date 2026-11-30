@@ -116,13 +116,20 @@ export async function getProductByCode(productCode: string): Promise<Product | n
   return data ? parseSingleProduct(data) : null;
 }
 
-export async function getCategories(): Promise<Category[]> {
+export async function getCategories(includeCategoryId?: string): Promise<Category[]> {
   await requireAdmin();
   const supabase = createPrivilegedSupabaseClient();
-  const { data, error } = await supabase
+  let query = supabase
     .from("categories")
     .select("id, name, slug, code_prefix")
+    .order("display_order", { ascending: true })
     .order("name", { ascending: true });
+
+  query = includeCategoryId
+    ? query.or(`is_active.eq.true,id.eq.${Number(includeCategoryId)}`)
+    : query.eq("is_active", true);
+
+  const { data, error } = await query;
 
   if (error) {
     console.error("Categories: query failed", { code: error.code });

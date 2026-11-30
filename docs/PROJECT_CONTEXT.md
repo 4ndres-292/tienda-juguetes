@@ -30,6 +30,7 @@ WhatsApp y administración privada de productos. El repositorio usa:
 src/
   app/                     Rutas, layouts, error boundary y health check
   features/admin/          Autenticación, Server Actions y UI administrativa
+  features/categories/     CRUD administrativo, validaciones y contratos de categorías
   features/orders/         Consulta y gestión administrativa de reservas
   features/products/       Catálogo, CRUD, imágenes, schemas, tipos y WhatsApp
   features/reservations/   Lista pública temporal, persistencia y totales referenciales
@@ -50,6 +51,9 @@ solo donde necesitan interacción del navegador.
 | `/admin` | Confirmado | Listado, búsqueda, activación y desactivación de productos. |
 | `/admin/products/new` | Confirmado | Creación de producto e imagen principal. |
 | `/admin/products/[id]/edit` | Confirmado | Edición de producto e imagen; código de solo lectura. |
+| `/admin/categories` | Confirmado | Listado, búsqueda, filtros y estado de categorías. |
+| `/admin/categories/new` | Confirmado | Creación de categorías y prefijos únicos. |
+| `/admin/categories/[id]/edit` | Confirmado | Edición con protección del prefijo histórico. |
 | `/api/health/db` | Confirmado | Comprueba lectura de `categories` con la clave publicable. |
 | `/reservation` | Confirmado | Datos de contacto, revisión y registro de una reserva múltiple. |
 | `/admin/orders` | Confirmado | Listado, búsqueda y filtros de reservas. |
@@ -87,6 +91,9 @@ solo donde necesitan interacción del navegador.
 - `ProductImageUpload`: selección múltiple, vista previa, orden, imagen principal y retiro individual.
 - `DeleteConfirmationDialog`: confirmación de desactivación lógica.
 - `ProductStatusBadge`: estado activo/inactivo.
+- `AdminCategoryList`: búsqueda, filtro, edición, activación y eliminación segura de categorías sin uso.
+- `CategoryForm`: creación y edición validadas; bloquea visualmente prefijos con historial.
+- `CategoryStatusBadge`: estado activo/inactivo de la categoría.
 - `AdminOrderList`: búsqueda y filtros por estado de reservas.
 - `OrderActions`: aceptación o rechazo confirmado desde el detalle.
 - `OrderStatusBadge`: presentación consistente de estados de reserva.
@@ -110,6 +117,15 @@ solo donde necesitan interacción del navegador.
 5. Si existe imagen, se valida y sube después de obtener el código.
 6. Si falla la asociación de imagen, se intenta limpiar el archivo y revertir el producto creado.
 7. Las mutaciones invalidan `/` y `/admin`.
+
+### CRUD administrativo de categorías
+
+1. Las rutas, acciones y servicios vuelven a verificar autorización administrativa en el servidor.
+2. Zod valida nombre, slug, prefijo, descripción, estado y orden antes de escribir.
+3. PostgreSQL protege prefijos cuando existe un producto o un contador utilizado.
+4. Solo se eliminan categorías sin productos y sin historial de códigos mediante una función transaccional.
+5. Las categorías inactivas no se ofrecen al crear productos; al editar se conserva la categoría histórica
+   actual aunque esté inactiva.
 
 ### WhatsApp
 
@@ -203,6 +219,7 @@ Solo se documentan nombres, nunca valores:
 - Detalle público de producto con galería y cantidad seleccionable.
 - Redirecciones administrativas comprobadas para visitante y administrador autenticado.
 - Ruta dinámica de detalle compatible con Cache Components mediante `Suspense` y streaming.
+- CRUD administrativo de categorías, búsqueda/filtros, orden, estado y eliminación segura.
 
 ### Implementado y comprobado directamente en Supabase el 2026-11-26
 
@@ -219,6 +236,7 @@ Solo se documentan nombres, nunca valores:
 
 ### Pendiente
 
+- Fase 08, bloque 2: configuración general del negocio; todavía no existe `/admin/settings`.
 - Carrito, checkout y registro de pedidos del MVP original.
 - Comprobación manual cerrando y reabriendo un navegador real para ambos modos de sesión.
 - Verificación visual completa del flujo de reservas en un navegador real y en producción.
@@ -244,6 +262,7 @@ Solo se documentan nombres, nunca valores:
 | 2026-11-26 | Solicitar dirección únicamente para modalidad `delivery`. | Minimizar datos personales y mantener sencilla la recogida. |
 | 2026-11-26 | Conservar `products.image_url` durante la transición a `product_images`. | Mantener visibles las fotografías históricas mientras se incorpora la galería. |
 | 2026-11-30 | Limitar la galería a cinco posiciones y conservar archivos retirados de Storage. | Mantener una administración sencilla y evitar eliminaciones históricas automáticas. |
+| 2026-11-30 | Bloquear prefijos usados y eliminar solo categorías sin productos ni historial. | Conservar códigos históricos y evitar reutilización o inconsistencias comerciales. |
 | Confirmado en código | Usar desactivación lógica mediante `is_active`. | Conservar registros e imágenes para restauración. |
 | Confirmado en código | Autorizar administración por un único `ADMIN_USER_ID`. | Mantener una autenticación administrativa sencilla para esta versión. |
 
