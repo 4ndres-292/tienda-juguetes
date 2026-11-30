@@ -4,7 +4,11 @@ import { ProductList } from "@/features/products/components/ProductList";
 import { ProductListSkeleton } from "@/features/products/components/ProductListSkeleton";
 import { ReservationSummary } from "@/features/reservations/components/ReservationSummary";
 
-export default function Home() {
+type HomeProps = {
+  searchParams: Promise<{ search?: string | string[]; category?: string | string[] }>;
+};
+
+export default function Home({ searchParams }: HomeProps) {
   return (
     <main className="min-h-screen bg-brand-cream pb-20">
       <header className="bg-brand-primary text-white">
@@ -43,7 +47,7 @@ export default function Home() {
         </div>
 
         <Suspense fallback={<ProductListSkeleton />}>
-          <ProductList />
+          <ProductList searchParams={searchParams} />
         </Suspense>
       </section>
       <ReservationSummary />

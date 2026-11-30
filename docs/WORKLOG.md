@@ -138,6 +138,24 @@ si se corrige el mismo trabajo; no convertir este archivo en una transcripción 
 - **Siguiente paso:** verificar visualmente el CRUD con sesión administrativa y comenzar el bloque 2,
   configuración general del negocio, después de revisar y autorizar su migración.
 
+## 2026-11-30 — Fase 08.1: filtro público dinámico de categorías
+
+- **Estado anterior:** el catálogo cargaba todos los productos activos y no tenía buscador ni filtro público.
+- **Cambios realizados:** se añadió búsqueda por nombre/código, barra de categorías activas ordenadas,
+  combinación de filtros, restablecimiento y persistencia mediante `search`/`category` en la URL. Supabase
+  filtra antes de devolver los productos y excluye productos asociados a categorías inactivas.
+- **Archivos afectados:** portada y módulos públicos de componentes, servicios, schemas, tipos y utilidades
+  de productos; documentación de contexto, datos y diseño.
+- **Pruebas:** Vitest 111/111, `next typegen`, TypeScript, ESLint, `git diff --check` y build de producción
+  webpack correctos. Con la clave pública, Supabase devolvió 6 categorías activas, 1 producto para
+  `peluches` y 1 resultado al combinar esa categoría con la búsqueda `BET`.
+- **Problemas encontrados:** ESLint rechazó sincronizar el buscador mediante un efecto; se sustituyó por una
+  reinicialización ligada a la URL. El servidor temporal se cerró automáticamente a los 30 segundos antes
+  de poder ejecutar una petición HTTP separada; no se inició otra instancia.
+- **Estado final:** implementación y validación automatizada completadas; revisión visual móvil pendiente.
+- **Siguiente paso:** comprobar manualmente desplazamiento horizontal y transiciones en el navegador; luego
+  continuar con el bloque 2 de Fase 08.
+
 ## 2026-11-26 — Límites para servidores y diagnósticos bloqueados
 
 - **Estado anterior:** `INC-001` describía el bloqueo, pero el cierre interactivo todavía podía esperar sin un

@@ -73,6 +73,10 @@ contenido y acciones desde `sm`.
 - Skeleton con diez tarjetas y pulsos en tonos café.
 - El encabezado muestra “Administración” como acción secundaria de borde claro, accesible por teclado y
   adaptable a móvil.
+- El buscador usa campo blanco y acción café. Debajo, la barra horizontal permite desplazamiento móvil:
+  “Todos” y la categoría seleccionada usan fondo café/texto blanco; el resto fondo crema/texto café.
+- Cuando búsqueda o categoría no producen resultados, una tarjeta blanca explica cómo cambiar o restablecer
+  los filtros sin alterar la cuadrícula responsive.
 - El detalle usa dos columnas en escritorio y apila galería e información en móvil; conserva las acciones
   táctiles y el color café para agregar a la reserva.
 

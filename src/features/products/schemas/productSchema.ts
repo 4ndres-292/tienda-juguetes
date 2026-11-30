@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Product, ProductDetail } from "@/features/products/types/product";
+import type { Product, ProductDetail, PublicCategory } from "@/features/products/types/product";
 import { productImageRowsSchema } from "@/features/products/schemas/productGallerySchema";
 
 const databaseIdSchema = z
@@ -91,6 +91,23 @@ export const categoryRowSchema = z.object({
   code_prefix: z.string().trim().regex(/^[A-Z]{2,5}$/),
 });
 
+export const publicCategoryRowSchema = categoryRowSchema.pick({ id: true, name: true, slug: true });
+
+export const productCatalogFiltersSchema = z.object({
+  search: z
+    .string()
+    .trim()
+    .max(80)
+    .transform((value) => value.replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim())
+    .catch(""),
+  category: z
+    .string()
+    .trim()
+    .max(80)
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+    .catch(""),
+});
+
 export const productFormSchema = z.object({
   name: z.string().trim().min(2, "Ingresa el nombre del producto").max(120),
   description: z
@@ -110,5 +127,13 @@ export function transformCategoryRows(rows: unknown) {
     name: row.name,
     slug: row.slug,
     codePrefix: row.code_prefix,
+  }));
+}
+
+export function transformPublicCategoryRows(rows: unknown): PublicCategory[] {
+  return z.array(publicCategoryRowSchema).parse(rows).map((row) => ({
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
   }));
 }

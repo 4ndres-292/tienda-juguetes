@@ -172,7 +172,9 @@ ni refresca tokens. Todo servicio que lo utiliza debe ejecutar primero `requireA
 
 ### Cliente público del catálogo
 
-`productService.ts` crea un cliente con variables públicas y consulta solo `is_active = true`.
+`productService.ts` crea un cliente con variables públicas, consulta categorías activas por orden y productos
+activos unidos a una categoría activa. Los filtros opcionales se aplican en PostgREST por `categories.slug`
+y por coincidencia de nombre o código; el navegador no recibe primero el catálogo completo para filtrarlo.
 
 ### RLS
 
@@ -187,6 +189,7 @@ ni refresca tokens. Todo servicio que lo utiliza debe ejecutar primero `requireA
 | Operación | Implementación |
 | --- | --- |
 | Obtener productos públicos activos | `src/features/products/services/productService.ts#getActiveProducts` |
+| Obtener categorías públicas activas | `src/features/products/services/productService.ts#getActiveCategories` |
 | Obtener productos administrativos | `adminProductService.ts#getAdminProducts` |
 | Obtener producto por ID | `adminProductService.ts#getProductById` |
 | Obtener categorías | `adminProductService.ts#getCategories` |

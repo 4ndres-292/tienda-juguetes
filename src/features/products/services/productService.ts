@@ -1,7 +1,16 @@
 import { createClient } from "@supabase/supabase-js";
 import { ZodError } from "zod";
-import { transformProductDetailRow, transformProductRows } from "@/features/products/schemas/productSchema";
-import type { ProductDetail, ProductListResult } from "@/features/products/types/product";
+import {
+  transformProductDetailRow,
+  transformProductRows,
+  transformPublicCategoryRows,
+} from "@/features/products/schemas/productSchema";
+import type {
+  ProductCatalogFilters,
+  ProductDetail,
+  ProductListResult,
+  PublicCategory,
+} from "@/features/products/types/product";
 
 const productColumns =
   "id, code, category_id, name, description, price, stock, image_url, is_active";
@@ -12,7 +21,7 @@ type ProductQueryResponse = {
 };
 
 export type ProductDataSource = {
-  getActiveProductRows: () => Promise<ProductQueryResponse>;
+  getActiveProductRows: (filters: ProductCatalogFilters) => Promise<ProductQueryResponse>;
 };
 
 function createProductDataSource(): ProductDataSource | null {
@@ -28,14 +37,49 @@ function createProductDataSource(): ProductDataSource | null {
   });
 
   return {
-    async getActiveProductRows() {
-      return supabase
+    async getActiveProductRows(filters) {
+      let query = supabase
         .from("products")
-        .select(productColumns)
+        .select(`${productColumns}, categories!inner(slug, is_active)`)
         .eq("is_active", true)
+        .eq("categories.is_active", true)
         .order("name", { ascending: true });
+
+      if (filters.categorySlug) query = query.eq("categories.slug", filters.categorySlug);
+      if (filters.search) {
+        query = query.or(`name.ilike.%${filters.search}%,code.ilike.%${filters.search}%`);
+      }
+
+      return query;
     },
   };
+}
+
+export async function getActiveCategories(): Promise<PublicCategory[]> {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+  if (!supabaseUrl || !publishableKey) return [];
+
+  const supabase = createClient(supabaseUrl, publishableKey, { auth: { persistSession: false } });
+  const { data, error } = await supabase
+    .from("categories")
+    .select("id, name, slug")
+    .eq("is_active", true)
+    .order("display_order", { ascending: true })
+    .order("name", { ascending: true });
+
+  if (error) {
+    console.error("Catálogo: falló la consulta de categorías", { code: error.code });
+    return [];
+  }
+
+  try {
+    return transformPublicCategoryRows(data);
+  } catch {
+    console.error("Catálogo: respuesta de categorías inválida");
+    return [];
+  }
 }
 
 export async function getActiveProductById(productId: string): Promise<ProductDetail | null> {
@@ -78,6 +122,7 @@ export async function getActiveProductById(productId: string): Promise<ProductDe
 
 export async function getActiveProducts(
   dataSource: ProductDataSource | null = createProductDataSource(),
+  filters: ProductCatalogFilters = { search: "", categorySlug: "" },
 ): Promise<ProductListResult> {
   if (!dataSource) {
     console.error("Catálogo: faltan variables públicas de conexión a Supabase");
@@ -88,7 +133,7 @@ export async function getActiveProducts(
   }
 
   try {
-    const { data, error } = await dataSource.getActiveProductRows();
+    const { data, error } = await dataSource.getActiveProductRows(filters);
 
     if (error) {
       console.error("Catálogo: falló la consulta de productos", {

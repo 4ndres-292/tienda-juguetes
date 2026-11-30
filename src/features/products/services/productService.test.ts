@@ -9,8 +9,17 @@ describe("getActiveProducts", () => {
     const dataSource: ProductDataSource = { getActiveProductRows };
     const result = await getActiveProducts(dataSource);
 
-    expect(getActiveProductRows).toHaveBeenCalledOnce();
+    expect(getActiveProductRows).toHaveBeenCalledWith({ search: "", categorySlug: "" });
     expect(result).toEqual({ status: "success", products: [{ id: "1", code: "BET-001", categoryId: "1", name: "Osito", description: null, price: 80, stock: 10, imageUrl: null, isActive: true }] });
+  });
+
+  it("passes combined search and category filters to the query", async () => {
+    const getActiveProductRows = vi.fn().mockResolvedValue({ data: [validRow], error: null });
+    const filters = { search: "BET-001", categorySlug: "peluches" };
+
+    await getActiveProducts({ getActiveProductRows }, filters);
+
+    expect(getActiveProductRows).toHaveBeenCalledWith(filters);
   });
 
   it("returns a safe error when the query fails", async () => {

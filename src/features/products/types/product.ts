@@ -36,6 +36,17 @@ export type Category = {
   codePrefix: string;
 };
 
+export type PublicCategory = {
+  id: string;
+  name: string;
+  slug: string;
+};
+
+export type ProductCatalogFilters = {
+  search: string;
+  categorySlug: string;
+};
+
 export type ProductInput = {
   categoryId: string;
   name: string;

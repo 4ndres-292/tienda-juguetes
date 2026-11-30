@@ -46,7 +46,7 @@ solo donde necesitan interacción del navegador.
 
 | Ruta | Estado | Responsabilidad |
 | --- | --- | --- |
-| `/` | Confirmado | Catálogo público de productos activos. |
+| `/` | Confirmado | Catálogo público con búsqueda y filtro por categorías activas mediante URL. |
 | `/admin/login` | Confirmado | Inicio de sesión del administrador. |
 | `/admin` | Confirmado | Listado, búsqueda, activación y desactivación de productos. |
 | `/admin/products/new` | Confirmado | Creación de producto e imagen principal. |
@@ -72,6 +72,8 @@ solo donde necesitan interacción del navegador.
 - `ProductDetailActions`: selección de cantidad y agregado del producto a la reserva.
 - `ProductListSkeleton`: diez tarjetas de carga.
 - `WhatsAppButton`: abre un enlace `wa.me` o muestra estado no disponible.
+- `CatalogFilters`: búsqueda por nombre/código, categorías dinámicas, restablecimiento y navegación sin recarga
+  completa; conserva `search` y `category` en la URL.
 - El encabezado ofrece un acceso discreto a `/admin`; la protección existente decide entre login y panel.
 
 ### Lista pública de reserva
@@ -105,8 +107,10 @@ solo donde necesitan interacción del navegador.
 1. `ProductList` llama a `getActiveProducts()`.
 2. El servicio usa la URL y clave publicable de Supabase.
 3. Consulta `products` con `is_active = true`.
-4. Zod transforma filas externas al tipo `Product`.
-5. La UI presenta error seguro si falla la consulta o validación.
+4. Exige además una categoría activa y aplica búsqueda/categoría desde parámetros validados de la URL.
+5. Consulta las categorías activas ordenadas por `display_order`; categorías sin productos siguen disponibles.
+6. Zod transforma filas externas a contratos tipados.
+7. La UI presenta error seguro o estado vacío específico para los filtros.
 
 ### CRUD administrativo
 
@@ -220,6 +224,7 @@ Solo se documentan nombres, nunca valores:
 - Redirecciones administrativas comprobadas para visitante y administrador autenticado.
 - Ruta dinámica de detalle compatible con Cache Components mediante `Suspense` y streaming.
 - CRUD administrativo de categorías, búsqueda/filtros, orden, estado y eliminación segura.
+- Filtro público dinámico por categoría combinado con búsqueda por nombre o código.
 
 ### Implementado y comprobado directamente en Supabase el 2026-11-26
 
@@ -263,6 +268,7 @@ Solo se documentan nombres, nunca valores:
 | 2026-11-26 | Conservar `products.image_url` durante la transición a `product_images`. | Mantener visibles las fotografías históricas mientras se incorpora la galería. |
 | 2026-11-30 | Limitar la galería a cinco posiciones y conservar archivos retirados de Storage. | Mantener una administración sencilla y evitar eliminaciones históricas automáticas. |
 | 2026-11-30 | Bloquear prefijos usados y eliminar solo categorías sin productos ni historial. | Conservar códigos históricos y evitar reutilización o inconsistencias comerciales. |
+| 2026-11-30 | Persistir búsqueda y categoría pública en parámetros de URL. | Permitir enlaces compartibles, recarga estable y navegación cliente sin estado duplicado. |
 | Confirmado en código | Usar desactivación lógica mediante `is_active`. | Conservar registros e imágenes para restauración. |
 | Confirmado en código | Autorizar administración por un único `ADMIN_USER_ID`. | Mantener una autenticación administrativa sencilla para esta versión. |
 

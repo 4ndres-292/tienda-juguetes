@@ -35,6 +35,12 @@ describe("ProductListContent", () => {
     expect(markup).toContain("Aún no hay productos disponibles");
   });
 
+  it("explains when combined filters have no results", () => {
+    const markup = renderToStaticMarkup(<ProductListContent result={{ status: "success", products: [] }} hasFilters />);
+    expect(markup).toContain("No encontramos productos con estos filtros");
+    expect(markup).toContain("restablece los filtros");
+  });
+
   it("renders the safe error state", () => {
     const markup = renderToStaticMarkup(<ProductListContent result={{ status: "error", message: "No pudimos cargar los productos." }} />);
     expect(markup).toContain("No pudimos cargar el catálogo");
