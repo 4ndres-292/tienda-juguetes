@@ -1,5 +1,6 @@
 import { z } from "zod";
-import type { Product } from "@/features/products/types/product";
+import type { Product, ProductDetail } from "@/features/products/types/product";
+import { productImageRowsSchema } from "@/features/products/schemas/productGallerySchema";
 
 const databaseIdSchema = z
   .union([z.string().min(1), z.number().int().nonnegative()])
@@ -29,6 +30,14 @@ export const productRowSchema = z.object({
 
 export const productRowsSchema = z.array(productRowSchema);
 
+const productDetailRowSchema = productRowSchema.extend({
+  categories: z.object({
+    name: z.string().trim().min(1),
+    slug: z.string().trim().min(1),
+  }),
+  product_images: productImageRowsSchema,
+});
+
 export function transformProductRows(rows: unknown): Product[] {
   const parsedRows = productRowsSchema.parse(rows);
 
@@ -43,6 +52,36 @@ export function transformProductRows(rows: unknown): Product[] {
     imageUrl: row.image_url,
     isActive: row.is_active,
   }));
+}
+
+export function transformProductDetailRow(row: unknown): ProductDetail {
+  const parsedRow = productDetailRowSchema.parse(row);
+  const [product] = transformProductRows([parsedRow]);
+  const galleryImages = parsedRow.product_images.map((image) => ({
+    id: image.id,
+    productId: image.product_id,
+    storagePath: image.storage_path,
+    publicUrl: image.public_url,
+    sortOrder: image.sort_order,
+    isPrimary: image.is_primary,
+  }));
+  const fallbackImages = product.imageUrl && galleryImages.length === 0
+    ? [{
+        id: `legacy-${product.id}`,
+        productId: product.id,
+        storagePath: "",
+        publicUrl: product.imageUrl,
+        sortOrder: 0,
+        isPrimary: true,
+      }]
+    : [];
+
+  return {
+    ...product,
+    categoryName: parsedRow.categories.name,
+    categorySlug: parsedRow.categories.slug,
+    images: galleryImages.length > 0 ? galleryImages : fallbackImages,
+  };
 }
 
 export const categoryRowSchema = z.object({

@@ -7,6 +7,7 @@ import { resolveProductImageUrl } from "@/features/products/utils/productPresent
 type ProductImageProps = {
   imageUrl: string | null;
   productName: string;
+  priority?: boolean;
 };
 
 function ImagePlaceholder() {
@@ -22,7 +23,7 @@ function ImagePlaceholder() {
   );
 }
 
-export function ProductImage({ imageUrl, productName }: ProductImageProps) {
+export function ProductImage({ imageUrl, productName, priority = false }: ProductImageProps) {
   const [hasImageError, setHasImageError] = useState(false);
   const resolvedImageUrl = resolveProductImageUrl(imageUrl);
 
@@ -35,6 +36,7 @@ export function ProductImage({ imageUrl, productName }: ProductImageProps) {
       src={resolvedImageUrl}
       alt={productName}
       fill
+      priority={priority}
       sizes="(min-width: 1536px) 20vw, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, (min-width: 400px) 50vw, 100vw"
       className="object-contain p-4 transition-transform duration-300 group-hover:scale-[1.03]"
       onError={() => setHasImageError(true)}

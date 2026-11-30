@@ -26,6 +26,11 @@ describe("reservation list", () => {
     expect(secondList).toEqual([{ ...product, quantity: 2 }]);
   });
 
+  it("adds the quantity selected in product detail", () => {
+    expect(addReservationProduct([], product, 2)).toEqual([{ ...product, quantity: 2 }]);
+    expect(addReservationProduct([], product, 0)).toEqual([]);
+  });
+
   it("rejects inactive and unavailable products", () => {
     expect(addReservationProduct([], { ...product, isActive: false })).toEqual([]);
     expect(addReservationProduct([], { ...product, stock: 0 })).toEqual([]);

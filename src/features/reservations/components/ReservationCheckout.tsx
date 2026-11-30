@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { createReservationAction } from "@/features/reservations/actions/reservationOrderActions";
 import { formatProductPrice } from "@/features/products/utils/productPresentation";
 import { useReservation } from "@/features/reservations/components/ReservationProvider";
+import { DeliveryMethodSelector } from "@/features/reservations/components/DeliveryMethodSelector";
 import {
   initialReservationCreationState,
   type ReservationCreationState,
@@ -122,6 +123,10 @@ export function ReservationCheckout() {
               <p key={message} className="mt-1 text-sm text-red-700">{message}</p>
             ))}
           </div>
+          <DeliveryMethodSelector
+            addressErrors={state.fieldErrors?.deliveryAddress}
+            deliveryMethodErrors={state.fieldErrors?.deliveryMethod}
+          />
           {state.message && state.status === "error" ? (
             <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{state.message}</p>
           ) : null}

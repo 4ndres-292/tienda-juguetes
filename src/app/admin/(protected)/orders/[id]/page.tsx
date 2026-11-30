@@ -35,6 +35,8 @@ export default async function AdminOrderDetailPage({ params }: AdminOrderDetailP
             <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
               <div><dt className="text-brand-secondary">Nombre</dt><dd className="font-semibold">{order.customerName}</dd></div>
               <div><dt className="text-brand-secondary">WhatsApp</dt><dd className="font-semibold">{order.customerPhone}</dd></div>
+              <div><dt className="text-brand-secondary">Modalidad</dt><dd className="font-semibold">{order.deliveryMethod === "delivery" ? "Entrega" : "Recogida"}</dd></div>
+              {order.deliveryAddress ? <div className="sm:col-span-2"><dt className="text-brand-secondary">Dirección</dt><dd className="font-semibold">{order.deliveryAddress}</dd></div> : null}
               <div><dt className="text-brand-secondary">Creada</dt><dd>{new Date(order.createdAt).toLocaleString("es-BO")}</dd></div>
               <div><dt className="text-brand-secondary">Vence</dt><dd>{new Date(order.expiresAt).toLocaleString("es-BO")}</dd></div>
             </dl>

@@ -10,6 +10,21 @@ export type Product = {
   isActive: boolean;
 };
 
+export type ProductImageRecord = {
+  id: string;
+  productId: string;
+  storagePath: string;
+  publicUrl: string;
+  sortOrder: number;
+  isPrimary: boolean;
+};
+
+export type ProductDetail = Product & {
+  categoryName: string;
+  categorySlug: string;
+  images: ProductImageRecord[];
+};
+
 export type ProductListResult =
   | { status: "success"; products: Product[] }
   | { status: "error"; message: string };

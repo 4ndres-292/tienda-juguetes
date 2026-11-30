@@ -1,4 +1,5 @@
 export type OrderStatus = "pending" | "confirmed" | "rejected" | "expired";
+export type DeliveryMethod = "pickup" | "delivery";
 
 export type AdminOrderSummary = {
   id: string;
@@ -25,6 +26,8 @@ export type AdminOrderItem = {
 };
 
 export type AdminOrderDetail = Omit<AdminOrderSummary, "productCount"> & {
+  deliveryMethod: DeliveryMethod;
+  deliveryAddress: string | null;
   confirmedAt: string | null;
   rejectedAt: string | null;
   rejectionReason: string | null;

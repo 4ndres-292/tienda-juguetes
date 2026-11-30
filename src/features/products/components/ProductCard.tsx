@@ -25,8 +25,15 @@ export function ProductCard({ product }: ProductCardProps) {
           {product.description || "Un juguete para crear momentos especiales."}
         </p>
         <p className="mt-auto pt-4 text-lg font-extrabold text-brand-primary sm:text-xl">{formatProductPrice(product.price)}</p>
+        <Link
+          href={`/products/${product.id}`}
+          className="mt-4 block rounded-xl border border-brand-secondary/30 px-4 py-3 text-center text-sm font-bold text-brand-primary transition hover:bg-brand-cream"
+        >
+          Ver detalles
+        </Link>
         <ReservationButton product={product} />
       </div>
     </article>
   );
 }
+import Link from "next/link";

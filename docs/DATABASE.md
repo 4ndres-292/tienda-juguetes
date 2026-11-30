@@ -1,6 +1,6 @@
 # Base de datos e integraciones de Supabase
 
-**Última actualización:** 2026-11-26  
+**Última actualización:** 2026-11-30
 **Fuente principal:** migración local, schemas, servicios y consultas del repositorio.
 
 ## Alcance y certeza
@@ -12,7 +12,8 @@ marcan como **pendientes de verificar**.
 
 Las migraciones `supabase/migrations/202611260001_product_code_automation.sql` y
 `supabase/migrations/202611260002_order_workflow.sql` fueron ejecutadas y comprobadas en el proyecto
-conectado el 2026-11-26. Esto no garantiza por sí solo que cualquier otro entorno tenga el mismo estado.
+conectado el 2026-11-26. `supabase/migrations/202611260003_delivery_and_product_gallery.sql` fue ejecutada
+y comprobada el 2026-11-30. Esto no garantiza por sí solo que cualquier otro entorno tenga el mismo estado.
 
 ## Esquema conocido
 
@@ -66,6 +67,29 @@ obligatorios, y dirección es opcional. También contiene `public_code`, `source
 La combinación orden/producto es única; el código, precio y subtotal conservan el snapshot comercial de la
 reserva. Las FK existentes conectan los ítems con `orders.id` y `products.id`.
 
+**Confirmado:** `orders.delivery_method` admite `pickup` y `delivery`, usa `pickup` como valor predeterminado
+y exige una dirección no vacía cuando la modalidad es entrega. La sobrecarga vigente de
+`create_pending_order` persiste modalidad y dirección; la firma anterior se conserva temporalmente para
+compatibilidad durante despliegues.
+
+### `public.product_images`
+
+Relación uno a muchos confirmada sin eliminar `products.image_url`:
+
+| Columna | Tipo | Regla |
+| --- | --- | --- |
+| `id` | bigint identity | Clave primaria. |
+| `product_id` | bigint | FK a `products.id`, eliminación en cascada de metadatos. |
+| `storage_path` | text | Obligatorio y único. |
+| `public_url` | text | URL HTTPS usada también para sincronizar la imagen principal histórica. |
+| `sort_order` | smallint | Único por producto, entre 0 y 4; limita la galería a cinco posiciones. |
+| `is_primary` | boolean | Índice parcial garantiza como máximo una principal por producto. |
+| `created_at` | timestamptz | Fecha de registro, default `now()`. |
+
+`replace_product_images(product_id, images)` reemplaza metadatos y sincroniza `products.image_url` en una
+transacción. No mueve, elimina ni importa automáticamente archivos históricos de Storage. La aplicación
+sigue usando `products.image_url` como fallback cuando un producto no tiene filas de galería.
+
 ## Funciones y triggers
 
 ### `public.generate_product_code()`
@@ -93,6 +117,8 @@ Trigger: `products_preserve_code_before_update`, `BEFORE UPDATE OF code` sobre `
   descuenta inventario y confirma en una sola transacción.
 - `reject_pending_order(order_id, reason)`: bloquea la orden pendiente, registra rechazo y no toca stock.
 - `expire_pending_orders()`: marca como vencidas las solicitudes pendientes cuyo plazo terminó.
+- `replace_product_images(product_id, images)`: valida como máximo cinco posiciones, exige una sola principal,
+  reemplaza metadatos y sincroniza `products.image_url` bajo bloqueo del producto.
 
 Las funciones son `SECURITY DEFINER`, tienen `search_path` vacío y solo conceden ejecución a `service_role`.
 
@@ -104,6 +130,7 @@ categories 1 ─── 1 product_code_counters
 
 orders 1 ─── N order_items
 products 1 ─── N order_items
+products 1 ─── N product_images
 ```
 
 ## Clientes y seguridad
@@ -125,6 +152,8 @@ ni refresca tokens. Todo servicio que lo utiliza debe ejecutar primero `requireA
 ### RLS
 
 - **Confirmado:** RLS habilitado en `product_code_counters` por migración.
+- **Confirmado:** RLS habilitado en `product_images`; `anon` y `authenticated` solo pueden leer imágenes de
+  productos activos. La lectura pública se comprobó mediante PostgREST con respuesta HTTP 200 el 2026-11-30.
 - **Inferido como requisito operativo:** la clave publicable puede leer productos activos y categorías.
 - **No verificado:** políticas exactas de `categories`, `products`, Storage, `orders` y `order_items`.
 
@@ -141,6 +170,8 @@ ni refresca tokens. Todo servicio que lo utiliza debe ejecutar primero `requireA
 | Desactivar/restaurar | `deactivateProduct` / `reactivateProduct` |
 | Actualizar referencia de imagen | `updateProductImage` |
 | Buscar producto por código | `adminProductService.ts#getProductByCode` |
+| Obtener detalle público y galería | `productService.ts#getActiveProductById` |
+| Obtener/reemplazar galería administrativa | `productGalleryService.ts#getAdminProductImages` / `replaceProductImages` |
 | Registrar reserva pendiente | `reservationOrderService.ts#createReservationOrder` mediante `create_pending_order` |
 | Listar y consultar reservas | `adminOrderService.ts#getAdminOrders` / `getAdminOrderById` |
 | Aceptar o rechazar | `adminOrderService.ts#confirmOrder` / `rejectOrder` |
@@ -186,6 +217,7 @@ No documentar valores, tokens, contraseñas o identificadores privados.
    es durable entre instancias.
 5. `rollbackCreatedProduct` elimina físicamente un producto recién creado solo para compensar un fallo de
    imagen; cualquier cambio a esta estrategia debe revisar también el contador de códigos.
+6. Falta verificar visualmente en producción la subida, orden y selección de imagen principal.
 
 ## Reglas de mantenimiento
 

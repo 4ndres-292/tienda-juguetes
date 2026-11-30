@@ -23,6 +23,8 @@ export const adminOrderRowSchema = z.object({
   public_code: z.string(),
   customer_name: z.string(),
   customer_phone: z.string(),
+  delivery_method: z.enum(["pickup", "delivery"]),
+  address: z.string().nullable(),
   total: z.coerce.number().nonnegative(),
   status: orderStatusSchema,
   created_at: z.string(),

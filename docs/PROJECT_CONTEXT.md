@@ -1,6 +1,6 @@
 # Contexto técnico de Beetho
 
-**Última actualización:** 2026-11-26  
+**Última actualización:** 2026-11-30
 **Fuente principal:** repositorio local. Las comprobaciones externas se indican expresamente.
 
 ## Niveles de certeza
@@ -54,6 +54,7 @@ solo donde necesitan interacción del navegador.
 | `/reservation` | Confirmado | Datos de contacto, revisión y registro de una reserva múltiple. |
 | `/admin/orders` | Confirmado | Listado, búsqueda y filtros de reservas. |
 | `/admin/orders/[id]` | Confirmado | Detalle, stock actual, aceptación o rechazo de una reserva. |
+| `/products/[id]` | Confirmado | Detalle público responsive, galería, cantidad y agregado a reserva. |
 
 ## Componentes principales
 
@@ -63,8 +64,11 @@ solo donde necesitan interacción del navegador.
 - `ProductGrid`: cuadrícula responsive de una a cinco columnas.
 - `ProductCard`: tarjeta con imagen, código, disponibilidad, descripción, precio y agregado a reserva.
 - `ProductImage`: `next/image`, `object-contain` y alternativa ante URL ausente o error.
+- `ProductGallery`: imagen ampliada, miniaturas y navegación por la galería ordenada.
+- `ProductDetailActions`: selección de cantidad y agregado del producto a la reserva.
 - `ProductListSkeleton`: diez tarjetas de carga.
 - `WhatsAppButton`: abre un enlace `wa.me` o muestra estado no disponible.
+- El encabezado ofrece un acceso discreto a `/admin`; la protección existente decide entre login y panel.
 
 ### Lista pública de reserva
 
@@ -73,13 +77,14 @@ solo donde necesitan interacción del navegador.
 - `ReservationSummary`: acceso flotante con cantidad total seleccionada.
 - `ReservationList` y `ReservationItem`: edición de cantidades, eliminación, alertas de stock y total.
 - `ReservationCheckout`: contacto mínimo, revisión, confirmación y resultado con código registrado.
+- `DeliveryMethodSelector`: alterna recogida o entrega y solicita dirección únicamente para entrega.
 
 ### Administración
 
 - `AdminLogin`: formulario cliente conectado a una Server Action.
 - `AdminProductList`: búsqueda local por nombre/código y acciones de estado.
 - `ProductForm`: creación y edición validadas en servidor.
-- `ProductImageUpload`: selección, validación inicial y vista previa.
+- `ProductImageUpload`: selección múltiple, vista previa, orden, imagen principal y retiro individual.
 - `DeleteConfirmationDialog`: confirmación de desactivación lógica.
 - `ProductStatusBadge`: estado activo/inactivo.
 - `AdminOrderList`: búsqueda y filtros por estado de reservas.
@@ -122,6 +127,20 @@ reserva; no se llama a la API de Meta.
 5. `/reservation` envía únicamente identificadores y cantidades; el servidor valida contacto y productos.
 6. PostgreSQL obtiene precios vigentes, calcula el total y crea orden e ítems en una transacción idempotente.
 7. La confirmación muestra el código `RES-*` y permite abrir WhatsApp o copiar el código.
+
+**Confirmado en aplicación y Supabase:** el formulario normaliza teléfonos móviles bolivianos a
+`+591XXXXXXXX`, registra `pickup` o `delivery` y exige dirección solo para entrega. La migración
+`202611260003_delivery_and_product_gallery.sql` fue aplicada y verificada el 2026-11-30.
+
+### Galería de productos
+
+1. El formulario administrativo admite hasta cinco fotografías JPEG, PNG o WebP de 2 MB cada una.
+2. El administrador puede ordenar, retirar y elegir la fotografía principal antes de guardar.
+3. Las imágenes nuevas se almacenan bajo `categoria/codigo/uuid.ext`; la RPC reemplaza los metadatos de la
+   galería y sincroniza la principal con `products.image_url` de forma transaccional.
+4. Las fotografías históricas no se eliminan automáticamente de Storage al retirarlas de la galería.
+5. El catálogo obtiene `product_images` ordenadas y usa `products.image_url` como fallback para productos
+   anteriores a la migración.
 
 ### Gestión administrativa de reservas
 
@@ -179,6 +198,9 @@ Solo se documentan nombres, nunca valores:
 - Registro transaccional e idempotente de reservas con precios actuales de PostgreSQL.
 - Código público, confirmación y mensaje de WhatsApp posterior al registro.
 - Listado, detalle, aceptación, rechazo y vencimiento administrativo de reservas.
+- Modalidad de recogida o entrega con dirección condicional.
+- Administración de hasta cinco fotografías, imagen principal y orden de galería.
+- Detalle público de producto con galería y cantidad seleccionable.
 
 ### Implementado y comprobado directamente en Supabase el 2026-11-26
 
@@ -195,7 +217,6 @@ Solo se documentan nombres, nunca valores:
 
 ### Pendiente
 
-- Detalle público de producto.
 - Carrito, checkout y registro de pedidos del MVP original.
 - Comprobación manual cerrando y reabriendo un navegador real para ambos modos de sesión.
 - Verificación visual completa del flujo de reservas en un navegador real y en producción.
@@ -216,6 +237,10 @@ Solo se documentan nombres, nunca valores:
 | 2026-11-26 | Conservar el modo de sesión en una cookie HttpOnly sin credenciales. | Permitir que las renovaciones de Supabase respeten la elección temporal o persistente. |
 | 2026-11-26 | Procesar reservas íntegramente en Beetho y usar WhatsApp solo para comunicar su código. | Mantener PostgreSQL como fuente de verdad y eliminar la dependencia de mensajes entrantes. |
 | 2026-11-26 | Vencer reservas pendientes después de 24 horas. | Evitar aceptar solicitudes antiguas sin introducir un programador externo. |
+| 2026-11-26 | Usar `/admin` como único acceso público a administración. | Reutilizar la redirección y autorización existentes sin duplicar Auth. |
+| 2026-11-26 | Solicitar dirección únicamente para modalidad `delivery`. | Minimizar datos personales y mantener sencilla la recogida. |
+| 2026-11-26 | Conservar `products.image_url` durante la transición a `product_images`. | Mantener visibles las fotografías históricas mientras se incorpora la galería. |
+| 2026-11-30 | Limitar la galería a cinco posiciones y conservar archivos retirados de Storage. | Mantener una administración sencilla y evitar eliminaciones históricas automáticas. |
 | Confirmado en código | Usar desactivación lógica mediante `is_active`. | Conservar registros e imágenes para restauración. |
 | Confirmado en código | Autorizar administración por un único `ADMIN_USER_ID`. | Mantener una autenticación administrativa sencilla para esta versión. |
 

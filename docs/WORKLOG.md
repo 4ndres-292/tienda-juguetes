@@ -1,6 +1,6 @@
 # Registro de progreso de Beetho
 
-**Última actualización:** 2026-11-26  
+**Última actualización:** 2026-11-30
 **Propósito:** indicar el último punto válido y el siguiente paso sin reproducir conversaciones completas.
 
 ## Estado actual resumido
@@ -99,6 +99,24 @@
 Añadir una entrada breve al terminar una funcionalidad relevante. Actualizar el estado o la entrada existente
 si se corrige el mismo trabajo; no convertir este archivo en una transcripción ni duplicar el contexto general.
 
+## 2026-11-30 — Fase 07: entrega condicional y galería múltiple
+
+- **Estado anterior:** las fases A y B estaban implementadas; la migración de entrega y galería esperaba
+  autorización, y el catálogo no tenía detalle público con varias fotografías.
+- **Cambios realizados:** se aplicó y verificó la migración; se implementaron hasta cinco imágenes por
+  producto, selección de principal, reordenamiento, retiro de metadatos, fallback histórico y detalle público
+  responsive con galería. El panel de órdenes muestra modalidad y dirección.
+- **Archivos afectados:** migración `202611260003_delivery_and_product_gallery.sql`, módulos de productos,
+  administración, reservas y órdenes, ruta `/products/[id]` y documentación relacionada.
+- **Pruebas:** Vitest 77/77, `next typegen`, TypeScript, ESLint y `git diff --check` correctos. PostgREST confirmó
+  lectura pública de `product_images` con HTTP 200. No se repitió `next build` por `INC-002` sin cambio de
+  condiciones.
+- **Problemas encontrados:** la superficie compartida del navegador dejó de estar accesible tras recuperar
+  el contexto; la verificación visual integrada queda pendiente. No fue necesario cambiar permisos de tabla.
+- **Estado final:** implementación y validación automatizada completadas; migración aplicada.
+- **Siguiente paso:** verificar manualmente creación/edición de una galería, detalle móvil y reserva con
+  entrega; luego ejecutar el build fuera del sandbox antes de autorizar despliegue.
+
 ## 2026-11-26 — Límites para servidores y diagnósticos bloqueados
 
 - **Estado anterior:** `INC-001` describía el bloqueo, pero el cierre interactivo todavía podía esperar sin un
@@ -173,3 +191,19 @@ si se corrige el mismo trabajo; no convertir este archivo en una transcripción 
   pruebas transaccionales concurrentes contra Supabase pendientes.
 - **Siguiente paso:** verificar manualmente creación, aceptación/rechazo y persistencia de sesión; después
   validar el build fuera del sandbox antes de autorizar un despliegue.
+
+## 2026-11-26 — Fase 07, fases A–C: acceso, entrega y SQL propuesto
+
+- **Estado anterior:** no existía acceso administrativo en el catálogo; las reservas solo pedían nombre y
+  teléfono; cada producto conservaba una única `image_url`.
+- **Cambios realizados:** se añadió acceso a `/admin`, se eliminó una burbuja de reserva duplicada y se agregó
+  selector `pickup`/`delivery`, dirección condicional, normalización boliviana y validación compartida. Se
+  preparó una migración compatible para `delivery_method` y `product_images` con máximo cinco imágenes.
+- **Archivos afectados:** portada, módulo `src/features/reservations/`, migración
+  `supabase/migrations/202611260003_delivery_and_product_gallery.sql` y documentación relacionada.
+- **Pruebas:** Vitest focalizado 21/21, TypeScript y ESLint correctos. El SQL solo tuvo revisión estática; no
+  fue ejecutado.
+- **Problemas encontrados:** ninguno nuevo. La creación de reservas con los nuevos campos depende de aplicar
+  primero la migración propuesta.
+- **Estado final:** fases A y B implementadas; fase C preparada y detenida en el punto de autorización.
+- **Siguiente paso:** revisar y autorizar el SQL. Después implementar administración múltiple y galería.

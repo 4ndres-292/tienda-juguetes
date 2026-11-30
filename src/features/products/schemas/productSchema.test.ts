@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { transformProductRows } from "@/features/products/schemas/productSchema";
+import { transformProductDetailRow, transformProductRows } from "@/features/products/schemas/productSchema";
 
 describe("transformProductRows", () => {
   it("validates and transforms database product rows", () => {
@@ -25,5 +25,44 @@ describe("transformProductRows", () => {
         },
       ]),
     ).toThrow();
+  });
+});
+
+describe("transformProductDetailRow", () => {
+  const productRow = {
+    id: 1,
+    code: "PEL-0001",
+    category_id: 2,
+    name: "Osito",
+    description: "Suave",
+    price: "80.50",
+    stock: 4,
+    image_url: "https://example.com/legacy.webp",
+    is_active: true,
+    categories: { name: "Peluches", slug: "peluches" },
+  };
+
+  it("uses ordered gallery images when they exist", () => {
+    const product = transformProductDetailRow({
+      ...productRow,
+      product_images: [{
+        id: 3,
+        product_id: 1,
+        storage_path: "peluches/PEL-0001/a.webp",
+        public_url: "https://example.com/a.webp",
+        sort_order: 0,
+        is_primary: true,
+      }],
+    });
+
+    expect(product.categoryName).toBe("Peluches");
+    expect(product.images[0]).toMatchObject({ publicUrl: "https://example.com/a.webp", isPrimary: true });
+  });
+
+  it("keeps the legacy image as fallback", () => {
+    const product = transformProductDetailRow({ ...productRow, product_images: [] });
+
+    expect(product.images).toHaveLength(1);
+    expect(product.images[0]?.publicUrl).toBe(productRow.image_url);
   });
 });

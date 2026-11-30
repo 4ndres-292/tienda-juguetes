@@ -4,6 +4,8 @@ import { updateProductAction } from "@/features/admin/actions/productActions";
 import { ProductForm } from "@/features/admin/components/ProductForm";
 import { requireAdminPage } from "@/features/admin/services/adminAuthService";
 import { getCategories, getProductById } from "@/features/products/services/adminProductService";
+import { getAdminProductImages } from "@/features/products/services/productGalleryService";
+import { getProductImagePath } from "@/features/products/services/productImageService";
 
 type EditProductPageProps = {
   params: Promise<{ id: string }>;
@@ -22,13 +24,15 @@ async function EditProductContent({ params }: EditProductPageProps) {
     notFound();
   }
 
+  const productImages = await getAdminProductImages(product.id);
+
   const action = updateProductAction.bind(null, product.id);
 
   return (
     <>
       <h1 className="text-3xl font-bold text-brand-primary">Editar producto</h1>
       <p className="mb-6 mt-2 text-brand-secondary">Actualiza la información de {product.name}.</p>
-      <ProductForm action={action} categories={categories} product={product} />
+      <ProductForm action={action} categories={categories} product={product} productImages={productImages} legacyImagePath={getProductImagePath(product.imageUrl)} />
     </>
   );
 }

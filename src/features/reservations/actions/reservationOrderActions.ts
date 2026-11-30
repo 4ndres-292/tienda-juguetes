@@ -38,6 +38,8 @@ export async function createReservationAction(
   const parsedRequest = reservationRequestSchema.safeParse({
     customerName: formData.get("customerName"),
     customerPhone: formData.get("customerPhone"),
+    deliveryMethod: formData.get("deliveryMethod"),
+    deliveryAddress: formData.get("deliveryAddress") ?? "",
     idempotencyKey: formData.get("idempotencyKey"),
     items: parseItems(formData.get("items")),
   });

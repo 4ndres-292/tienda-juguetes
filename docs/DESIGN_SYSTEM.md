@@ -1,6 +1,6 @@
 # Sistema de diseño de Beetho
 
-**Última actualización:** 2026-11-26  
+**Última actualización:** 2026-11-30
 **Fuente:** `src/app/globals.css` y componentes React actuales.
 
 ## Identidad de marca
@@ -71,6 +71,10 @@ contenido y acciones desde `sm`.
 - Precio destacado al pie y botón verde de WhatsApp.
 - La tarjeta pública usa un botón café de ancho completo para agregar el producto a la reserva múltiple.
 - Skeleton con diez tarjetas y pulsos en tonos café.
+- El encabezado muestra “Administración” como acción secundaria de borde claro, accesible por teclado y
+  adaptable a móvil.
+- El detalle usa dos columnas en escritorio y apila galería e información en móvil; conserva las acciones
+  táctiles y el color café para agregar a la reserva.
 
 ### Lista de reserva
 
@@ -82,6 +86,8 @@ contenido y acciones desde `sm`.
   continuar a la confirmación.
 - La confirmación usa una composición responsive de resumen y formulario; el éxito destaca el código de
   reserva y ofrece abrir WhatsApp o copiar el código.
+- La modalidad de entrega usa dos tarjetas radio; la selección recibe borde café y fondo crema. El campo de
+  dirección aparece únicamente al elegir entrega.
 
 ### Administración
 
@@ -100,7 +106,10 @@ contenido y acciones desde `sm`.
 ### Imágenes
 
 - Catálogo: placeholder crema con icono SVG y texto “Imagen no disponible”.
-- Administración: vista previa cuadrada; archivos locales usan `blob:` y `unoptimized`.
+- Administración: cuadrícula de hasta cinco vistas previas cuadradas; la principal usa borde y badge café.
+  Cada imagen permite cambiar prioridad, orden o retirarla; archivos locales usan `blob:` y `unoptimized`.
+- Detalle público: imagen principal cuadrada, miniaturas seleccionables, navegación anterior/siguiente y el
+  placeholder compartido cuando no existen fotografías.
 
 ## Estados de interfaz
 

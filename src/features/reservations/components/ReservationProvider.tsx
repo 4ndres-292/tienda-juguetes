@@ -45,9 +45,9 @@ export function ReservationProvider({ children }: { children: React.ReactNode })
     }
   }, [idempotencyKey, isStorageReady, items]);
 
-  const addProduct = useCallback((product: Omit<ReservationItem, "quantity">) => {
+  const addProduct = useCallback((product: Omit<ReservationItem, "quantity">, quantity = 1) => {
     setIdempotencyKey((currentKey) => currentKey || window.crypto.randomUUID());
-    setItems((currentItems) => addReservationProduct(currentItems, product));
+    setItems((currentItems) => addReservationProduct(currentItems, product, quantity));
   }, []);
   const updateQuantity = useCallback((productId: string, quantity: number) => {
     setItems((currentItems) => updateReservationQuantity(currentItems, productId, quantity));

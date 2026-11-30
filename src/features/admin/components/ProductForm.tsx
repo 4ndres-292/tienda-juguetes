@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { ProductImageUpload } from "@/features/admin/components/ProductImageUpload";
 import { initialAdminActionState, type AdminActionState } from "@/features/admin/types/admin";
-import type { Category, Product } from "@/features/products/types/product";
+import type { Category, Product, ProductImageRecord } from "@/features/products/types/product";
 
 type ProductFormProps = {
   action: (state: AdminActionState, formData: FormData) => Promise<AdminActionState>;
   categories: Category[];
   product?: Product;
+  productImages?: ProductImageRecord[];
+  legacyImagePath?: string | null;
 };
 
 function FieldErrors({ messages = [] }: { messages?: string[] }) {
@@ -21,7 +23,7 @@ function FieldErrors({ messages = [] }: { messages?: string[] }) {
 const inputClassName =
   "mt-2 w-full rounded-xl border border-brand-secondary/40 bg-white px-4 py-3 outline-none transition focus:border-brand-primary focus:ring-2 focus:ring-brand-secondary/20";
 
-export function ProductForm({ action, categories, product }: ProductFormProps) {
+export function ProductForm({ action, categories, product, productImages = [], legacyImagePath = null }: ProductFormProps) {
   const [state, formAction, pending] = useActionState(action, initialAdminActionState);
 
   return (
@@ -68,7 +70,7 @@ export function ProductForm({ action, categories, product }: ProductFormProps) {
         </div>
       </div>
 
-      <ProductImageUpload currentImageUrl={product?.imageUrl} errorMessages={state.fieldErrors?.image} />
+      <ProductImageUpload currentImageUrl={product?.imageUrl} existingImages={productImages} legacyImagePath={legacyImagePath} errorMessages={state.fieldErrors?.images} />
 
       <label className="flex items-center gap-3 rounded-xl bg-brand-cream p-4 text-sm font-semibold text-brand-primary">
         <input name="isActive" type="checkbox" defaultChecked={product?.isActive ?? true} className="h-5 w-5 accent-brand-primary" />

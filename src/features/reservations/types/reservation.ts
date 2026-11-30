@@ -14,7 +14,7 @@ export type ReservationContextValue = {
   idempotencyKey: string;
   itemCount: number;
   total: number;
-  addProduct: (item: Omit<ReservationItem, "quantity">) => void;
+  addProduct: (item: Omit<ReservationItem, "quantity">, quantity?: number) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   removeProduct: (productId: string) => void;
   clearReservation: () => void;

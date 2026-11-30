@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { ZodError } from "zod";
-import { transformProductRows } from "@/features/products/schemas/productSchema";
-import type { ProductListResult } from "@/features/products/types/product";
+import { transformProductDetailRow, transformProductRows } from "@/features/products/schemas/productSchema";
+import type { ProductDetail, ProductListResult } from "@/features/products/types/product";
 
 const productColumns =
   "id, code, category_id, name, description, price, stock, image_url, is_active";
@@ -36,6 +36,44 @@ function createProductDataSource(): ProductDataSource | null {
         .order("name", { ascending: true });
     },
   };
+}
+
+export async function getActiveProductById(productId: string): Promise<ProductDetail | null> {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+
+  if (!supabaseUrl || !publishableKey || !/^\d+$/.test(productId)) {
+    return null;
+  }
+
+  const supabase = createClient(supabaseUrl, publishableKey, {
+    auth: { persistSession: false },
+  });
+  const { data, error } = await supabase
+    .from("products")
+    .select(`
+      ${productColumns},
+      categories!inner(name, slug),
+      product_images(id, product_id, storage_path, public_url, sort_order, is_primary)
+    `)
+    .eq("id", productId)
+    .eq("is_active", true)
+    .order("sort_order", { referencedTable: "product_images", ascending: true })
+    .maybeSingle();
+
+  if (error || !data) {
+    if (error) {
+      console.error("Product detail: query failed", { code: error.code });
+    }
+    return null;
+  }
+
+  try {
+    return transformProductDetailRow(data);
+  } catch {
+    console.error("Product detail: invalid response");
+    return null;
+  }
 }
 
 export async function getActiveProducts(

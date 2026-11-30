@@ -12,6 +12,8 @@ describe("admin order schemas", () => {
       public_code: "RES-0004",
       customer_name: "Andrea",
       customer_phone: "+59176454746",
+      delivery_method: "pickup",
+      address: null,
       total: "50.00",
       status: "pending",
       created_at: "2026-11-26T12:00:00Z",

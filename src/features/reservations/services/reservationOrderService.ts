@@ -20,6 +20,8 @@ export async function createReservationOrder(
   const { data, error } = await supabase.rpc("create_pending_order", {
     p_customer_name: request.customerName,
     p_customer_phone: request.customerPhone,
+    p_delivery_method: request.deliveryMethod,
+    p_delivery_address: request.deliveryAddress,
     p_idempotency_key: request.idempotencyKey,
     p_items: request.items.map((item) => ({
       product_id: item.productId,

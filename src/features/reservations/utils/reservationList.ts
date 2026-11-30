@@ -5,19 +5,20 @@ type ReservationProduct = Omit<ReservationItem, "quantity">;
 export function addReservationProduct(
   items: ReservationItem[],
   product: ReservationProduct,
+  quantity = 1,
 ): ReservationItem[] {
-  if (!product.isActive || product.stock < 1) {
+  if (!product.isActive || product.stock < 1 || !Number.isInteger(quantity) || quantity < 1) {
     return items;
   }
 
   const existingItem = items.find((item) => item.productId === product.productId);
 
   if (!existingItem) {
-    return [...items, { ...product, quantity: 1 }];
+    return [...items, { ...product, quantity }];
   }
 
   return items.map((item) => item.productId === product.productId
-    ? { ...item, ...product, quantity: item.quantity + 1 }
+    ? { ...item, ...product, quantity: item.quantity + quantity }
     : item);
 }
 
